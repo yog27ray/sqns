@@ -59,7 +59,7 @@
     "@types/node-schedule": "2.1.8",
     "@typescript-eslint/eslint-plugin": "8.56.1",
     "@typescript-eslint/parser": "8.56.1",
-    "body-parser": "2.2.2",
+    "body-parser": "2.4.0",
     "chai": "6.2.2",
     "chai-subset": "1.6.0",
     "codecov": "3.8.3",
