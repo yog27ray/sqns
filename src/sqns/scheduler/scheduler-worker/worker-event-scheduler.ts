@@ -151,9 +151,20 @@ class WorkerEventScheduler {
         hasMore: this.queueConfigs[queueName].hasMore,
         polling: this.queueConfigs[queueName].polling,
       })));
-      const queuesNotPollingEvent = this.queueNames.filter((queueName: string) => !this.queueConfigs[queueName].polling);
-      log.info('Queues to start event polling:', queuesNotPollingEvent);
-      queuesNotPollingEvent.forEach((queueName: string) => this.checkIfMoreItemsCanBeProcessed(this.queueConfigs[queueName]));
+      this.queueNames.forEach((queueName: string) => {
+        const queueConfig = this.queueConfigs[queueName];
+        if (!queueConfig.polling) {
+          log.info('Queue:', queueName, 'start event polling.');
+          this.checkIfMoreItemsCanBeProcessed(queueConfig);
+          return;
+        }
+        // Busy queue that gave up after an empty fetch: refill free slots so late events don't wait for every running job.
+        if (!queueConfig.hasMore && queueConfig.count < queueConfig.config.MAX_COUNT) {
+          log.info('Queue:', queueName, 'refilling free slots.');
+          queueConfig.hasMore = true;
+          this.checkIfMoreItemsCanBeProcessed(queueConfig);
+        }
+      });
     });
   }
 

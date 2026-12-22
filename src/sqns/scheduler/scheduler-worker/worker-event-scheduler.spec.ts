@@ -425,4 +425,54 @@ describe('WorkerEventSchedulerSpec', () => {
       workerEventScheduler?.cancel();
     });
   });
+
+  context('event arriving while other jobs run', () => {
+    let workerEventScheduler: WorkerEventScheduler;
+
+    it('should start a late event at the next tick without waiting for running jobs', async () => {
+      const queue: Array<string> = ['A', 'D'];
+      const started: { [key: string]: number } = {};
+      let maxCount = 0;
+      const begin = Date.now();
+      const workerQueueConfig = new WorkerQueueConfig('queue1', async (_queueName: string, item: ResponseItem) => {
+        started[item.Body] = Date.now() - begin;
+        await delay(item.Body === 'A' ? 5000 : 500);
+        return 'response';
+      }, { MAX_COUNT: 4 });
+      workerEventScheduler = new WorkerEventScheduler(
+        { endpoint: `${Env.URL}/api`, accessKeyId: Env.accessKeyId, secretAccessKey: Env.secretAccessKey },
+        [workerQueueConfig],
+        '* * * * * *');
+      const scheduler = workerEventScheduler as unknown as {
+        sqnsClient: unknown;
+        queueConfigs: { [key: string]: WorkerQueueConfig };
+      };
+      const config = scheduler.queueConfigs.queue1;
+      scheduler.sqnsClient = {
+        createQueue: async (): Promise<{ QueueUrl: string }> => ({ QueueUrl: 'queue1' }),
+        receiveMessage: async (): Promise<{ Messages: Array<{ MessageId: string; Body: string }> }> => {
+          maxCount = Math.max(maxCount, config.count);
+          const body = queue.shift();
+          return { Messages: body ? [{ MessageId: body, Body: body }] : [] };
+        },
+        markEventSuccess: async (): Promise<void> => undefined,
+        markEventFailure: async (): Promise<void> => undefined,
+      };
+      while (!started.A) {
+        await delay(100);
+      }
+      await delay(200);
+      queue.push('B');
+      const enqueuedAt = Date.now() - begin;
+      await delay(2500);
+      expect(started.B, 'B should have started').to.be.a('number');
+      expect(started.B - enqueuedAt).to.be.below(1500);
+      expect(started.B).to.be.below(started.A + 5000);
+      expect(maxCount).to.be.at.most(4);
+    });
+
+    afterEach(() => {
+      workerEventScheduler?.cancel();
+    });
+  });
 });
