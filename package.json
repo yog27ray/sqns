@@ -4,6 +4,9 @@
   "description": "",
   "main": "index.js",
   "types": "typings/index.d.ts",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
   "scripts": {
     "lint-src": "node_modules/eslint/bin/eslint.js src",
     "lint-src-fix": "node_modules/eslint/bin/eslint.js src --fix",
