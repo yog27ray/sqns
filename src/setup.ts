@@ -49,6 +49,13 @@ function waitForServerToBoot(): Promise<unknown> {
   });
 }
 
+function waitForAdminKey(storageEngine: BaseStorageEngine): Promise<unknown> {
+  return storageEngine.findAccessKey({ accessKey: Env.accessKeyId }).catch(async () => {
+    await delay();
+    return waitForAdminKey(storageEngine);
+  });
+}
+
 async function dropDatabase(): Promise<void> {
   await setupConfig.mongoConnection.dropDatabase();
   await setupConfig.sqns.resetAll();
@@ -99,6 +106,9 @@ before(async () => {
     log.info('Express server listening on %d, in test mode', Env.PORT);
   });
   await waitForServerToBoot();
+  // The SQNS constructor creates the admin user/key without awaiting it. Wait for it here, otherwise the first
+  // test's dropDatabase() races it and the constructor's catch calls process.exit(1).
+  await waitForAdminKey(new BaseStorageEngine(databaseConfig));
 });
 
 // Expose app
