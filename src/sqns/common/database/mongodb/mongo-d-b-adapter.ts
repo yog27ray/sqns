@@ -137,7 +137,7 @@ class MongoDBAdapter implements StorageAdapter {
     if (!event) {
       return undefined;
     }
-    return new EventItem(MongoDBAdapter.dbToSystemItem(event as Record<string, unknown>) as EventItemType);
+    return new EventItem(MongoDBAdapter.dbToSystemItem(event) as EventItemType);
   }
 
   async findByIdForQueue(queue: Queue, id: string): Promise<EventItem> {
@@ -145,7 +145,7 @@ class MongoDBAdapter implements StorageAdapter {
     if (!event) {
       return undefined;
     }
-    return new EventItem(MongoDBAdapter.dbToSystemItem(event as Record<string, unknown>) as EventItemType);
+    return new EventItem(MongoDBAdapter.dbToSystemItem(event) as EventItemType);
   }
 
   async findByDeduplicationIdForQueue(queue: Queue, id: string): Promise<EventItem> {
@@ -153,7 +153,7 @@ class MongoDBAdapter implements StorageAdapter {
     if (!event) {
       return undefined;
     }
-    return new EventItem(MongoDBAdapter.dbToSystemItem(event as Record<string, unknown>) as EventItemType);
+    return new EventItem(MongoDBAdapter.dbToSystemItem(event) as EventItemType);
   }
 
   async createQueue(
