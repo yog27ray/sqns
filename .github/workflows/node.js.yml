@@ -62,14 +62,11 @@ jobs:
 
     steps:
     - uses: actions/checkout@v4
-    - uses: actions/setup-node@v4
-      with:
-        node-version: '24'
-    - run: npm ci
-    - run: npm run build
     - name: Use Node.js ${{ matrix.node-version }}
       uses: actions/setup-node@v4
       with:
         node-version: ${{ matrix.node-version }}
+    - run: npm ci
+    - run: npm run build
     - name: Load compiled package
       run: node -e "const sqns = require('./dist/index.js'); console.log(process.version, 'loaded', Object.keys(sqns).length, 'exports')"
