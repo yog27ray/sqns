@@ -1,6 +1,6 @@
 {
   "name": "sqns",
-  "version": "2.3.34",
+  "version": "2.4.0",
   "description": "",
   "main": "index.js",
   "types": "typings/index.d.ts",
