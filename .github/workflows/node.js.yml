@@ -48,3 +48,28 @@ jobs:
       uses: codecov/codecov-action@v3
       with:
         token: ${{ secrets.CODECOV_TOKEN }}
+  # Build and load the compiled CommonJS package with plain node (no ts-node), the way consumers do:
+  # an ESM-only dependency (e.g. node-fetch 3) that a Node version can't require() fails here with
+  # ERR_REQUIRE_ESM before it reaches users.
+  runtime-load:
+
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [22.x, 24.x, 26.x]
+
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '24'
+    - run: npm ci
+    - run: npm run build
+    - name: Use Node.js ${{ matrix.node-version }}
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ matrix.node-version }}
+    - name: Load compiled package
+      run: node -e "const sqns = require('./dist/index.js'); console.log(process.version, 'loaded', Object.keys(sqns).length, 'exports')"
