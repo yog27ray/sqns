@@ -29,6 +29,7 @@
   },
   "exclude": [
     "node_modules",
+    "dist",
     "typings",
     "eslint.config.mjs",
     "**/*.js"

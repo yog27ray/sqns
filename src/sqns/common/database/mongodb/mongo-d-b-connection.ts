@@ -1,4 +1,4 @@
-import { Collection, Condition, Db, MongoClient, ObjectId } from 'mongodb';
+import { Collection, Db, MongoClient } from 'mongodb';
 import { KeyValue } from '../../../../client';
 
 class MongoDBConnection {
@@ -60,7 +60,7 @@ class MongoDBConnection {
       filter._id = filter.id;
       delete filter.id;
     }
-    return await this.collection(tableName).findOne(filter) as KeyValue;
+    return this.collection(tableName).findOne(filter);
   }
 
   collection(tableName: string): Collection {
@@ -100,10 +100,10 @@ class MongoDBConnection {
     if (dbOperations?.increment) {
       update.$inc = dbOperations.increment;
     }
-    await this.getDB().collection(collectionName)
+    await this.getDB().collection<{ _id: string }>(collectionName)
       .updateOne(
-        { _id: documentId as unknown as Condition<ObjectId> },
-        update as unknown);
+        { _id: documentId },
+        update);
   }
 
   async deleteOne(collectionName: string, filter: Record<string, unknown>): Promise<void> {

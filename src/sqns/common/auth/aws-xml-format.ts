@@ -145,9 +145,9 @@ class AwsXmlFormat {
       message.State = eventItem.state;
       message.EventTime = eventItem.eventTime.toISOString();
       message.MessageAttributes = AwsXmlFormat.transformNameValueArrayToMap(
-        message.MessageAttribute as Array<{ Name: string; Value: MessageAttributeValue; }>);
+        message.MessageAttribute);
       message.Attributes = AwsXmlFormat.transformNameValueArrayToMap(
-        message.Attribute as Array<{ Name: string; Value: MessageAttributeValue; }>);
+        message.Attribute);
       delete message.MessageAttribute;
       delete message.Attribute;
     }
@@ -166,9 +166,9 @@ class AwsXmlFormat {
       message.State = eventItem.state;
       message.EventTime = eventItem.eventTime.toISOString();
       message.MessageAttributes = AwsXmlFormat.transformNameValueArrayToMap(
-        message.MessageAttribute as Array<{ Name: string; Value: MessageAttributeValue; }>);
+        message.MessageAttribute);
       message.Attributes = AwsXmlFormat.transformNameValueArrayToMap(
-        message.Attribute as Array<{ Name: string; Value: MessageAttributeValue; }>);
+        message.Attribute);
       delete message.MessageAttribute;
       delete message.Attribute;
     }

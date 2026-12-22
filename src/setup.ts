@@ -25,9 +25,9 @@ const setupConfig: {
   mongoConnection: MongoDBConnection;
   sqnsConfig: SQNSConfig;
 } = {
-  sqns: undefined as SQNS,
-  mongoConnection: undefined as MongoDBConnection,
-  sqnsConfig: undefined as SQNSConfig,
+  sqns: undefined,
+  mongoConnection: undefined,
+  sqnsConfig: undefined,
 };
 
 if (process.env.PORT) {

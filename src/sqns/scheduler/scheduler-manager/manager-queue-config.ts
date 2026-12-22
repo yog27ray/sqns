@@ -55,7 +55,7 @@ export class ManagerQueueConfig {
 
   get cloneBaseParams(): KeyValue {
     if (typeof this.queryBaseParams === 'function') {
-      const baseParamsFunction: () => KeyValue = this.queryBaseParams as () => KeyValue;
+      const baseParamsFunction: () => KeyValue = this.queryBaseParams;
       return baseParamsFunction();
     }
     return JSON.parse(JSON.stringify(this.queryBaseParams)) as KeyValue;
