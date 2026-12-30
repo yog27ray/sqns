@@ -84,7 +84,7 @@
   "dependencies": {
     "@opentelemetry/api": "1.10.0",
     "express": "5.3.0",
-    "fastpriorityqueue": "0.8.1",
+    "fastpriorityqueue": "0.8.2",
     "logger4node": "2.1.0",
     "moment": "2.31.0",
     "mongodb": "8.0.0",
